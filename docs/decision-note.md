@@ -46,4 +46,4 @@ Keep this note in the approved internal system. Use a reference to restricted ev
 
 Compare the share of arrivals that needed fallback with the share of elapsed time the territory was unusable. Break out the longest gap and fallback response time by territory.
 
-[Map your data](bring-your-data.md) · [Operating limits](operator-guide.md) · [Return to Enrichment Freshness](../README.md)
+[Map your data](bring-your-data.md) · [Operating limits](operator-guide.md) · [Return to Lead Routing](../README.md)

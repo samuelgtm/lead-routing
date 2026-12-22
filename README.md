@@ -1,6 +1,6 @@
 <h1><picture>
   <source media="(max-width: 600px)" srcset="docs/cover-small.svg">
-  <img src="docs/cover.svg" width="1200" alt="Enrichment Freshness · Two feeds agree for 6,100 of 8,000 milliseconds. One outage lasts 1,300 ms. Fictional example.">
+  <img src="docs/cover.svg" width="1200" alt="Lead Routing · Two feeds agree for 6,100 of 8,000 milliseconds. One outage lasts 1,300 ms. Fictional example.">
 </picture></h1>
 
 [**Run the example**](#run-the-example) &nbsp; · &nbsp; [Compare two decisions](docs/decision-note.md) &nbsp; · &nbsp; [Use your data](docs/bring-your-data.md) &nbsp; · &nbsp; [Operator guide](docs/operator-guide.md) &nbsp; · &nbsp; [Input](examples/territory.json) &nbsp; · &nbsp; [Saved results](docs/results.json) &nbsp; · &nbsp; [Source](enrichment_freshness/enrichment.py)

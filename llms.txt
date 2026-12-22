@@ -1,4 +1,4 @@
-# Enrichment Freshness
+# Lead Routing
 
 > Measure how many arrivals fell inside a territory gap or conflict.
 

@@ -1,4 +1,4 @@
-# Safe use of Enrichment Freshness
+# Safe use of Lead Routing
 
 Two feeds copied from the same upstream export do not provide independent confirmation. This measure describes one field over time. It cannot estimate conversion loss or the fraction of actual leads affected.
 
