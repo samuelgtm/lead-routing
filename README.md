@@ -1,26 +1,21 @@
 <h1><picture>
   <source media="(max-width: 600px)" srcset="docs/cover-small.svg">
-  <img src="docs/cover.svg" width="1200" alt="Lead Routing · Two feeds agree for 6,100 of 8,000 milliseconds. One outage lasts 1,300 ms. Fictional example.">
+  <img src="docs/cover.svg" width="1200" alt="Lead Routing · Check territory evidence when each inbound lead arrives.">
 </picture></h1>
 
-[**Run the example**](#run-the-example) &nbsp; · &nbsp; [Compare two decisions](docs/decision-note.md) &nbsp; · &nbsp; [Use your data](docs/bring-your-data.md) &nbsp; · &nbsp; [Operator guide](docs/operator-guide.md) &nbsp; · &nbsp; [Input](examples/territory.json) &nbsp; · &nbsp; [Saved results](docs/results.json) &nbsp; · &nbsp; [Source](enrichment_freshness/enrichment.py)
+**Measure how many leads your rules could route when they arrived.** A dashboard can show healthy feed uptime while a burst of inbound demand lands inside a stale or disputed territory window.
 
-**Two feeds agree for 6,100 of 8,000 milliseconds. One outage lasts 1,300 ms.**
+[**Use your data**](#use-your-own-data) &nbsp; · &nbsp; [Output JSON](docs/example-decision.json) &nbsp; · &nbsp; [Arrival format](examples/arrivals.csv) &nbsp; · &nbsp; [Time-window logic](enrichment_freshness/enrichment.py)
 
-A territory arrives from a CRM and a file. The CRM repeats the same observation just before expiry. A dashboard counting successful fetches would mark that as fresh. The field still goes stale at 4,000 ms.
-
-## Run the example
-
-Open a terminal at the root of the extracted folder. Use Python 3.12. The fictional example runs locally without installing packages or connecting an account.
-
-~~~sh
-python -I -B -S try_case.py
-python -I -B -S try_case.py --json
-~~~
-
-The first command checks each saved outcome. The second prints the evidence behind it. Exit 0 from the rehearsal means the outputs match, including any holds. Open [Review.html](Review.html) locally to make your own call and compare the outcomes.
+| Exposure at the moment of arrival | What to expect |
+| --- | --- |
+| **Bring** | Timestamped territory observations, retrieval times and one row per lead arrival on the same clock. |
+| **Read** | Usable time, the longest interruption and arrivals affected by conflict, expiry, withdrawal or insufficient evidence. |
+| **Routing operations** | Route affected arrivals to a fallback owner with the original response deadline. This tool measures coverage and leaves assignment to your routing system. |
 
 ## When is a territory safe to use?
+
+The fictional territory is usable for 76.25% of the window. Only 5 of 10 leads arrive during those intervals. A repeated fetch at 3,900 ms carries an old observation, so the original territory still expires at 4,000 ms.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/decision-small.svg">
@@ -35,13 +30,53 @@ The first command checks each saved outcome. The second prints the evidence behi
 
 Inspect the [file with the duplicate retrieval removed](examples/without-retry.json). The time in agreement stays the same. Then compare the [later recovery](examples/late-recovery.json).
 
+[Saved outcomes](docs/results.json) &nbsp; · &nbsp; [Territory file](examples/territory.json)
+
+## Use your own data
+
+Use Python 3.12 in the project root. Start in a private workspace with a new sibling folder. The first command creates sample files. The second reads that folder locally.
+
+~~~sh
+python -I -B -S handoff.py --init ../enrichment-freshness-input
+python -I -B -S handoff.py --folder ../enrichment-freshness-input
+~~~
+
+Keep the original export read-only. Follow the [input map](docs/bring-your-data.md#input-map) to replace the sample files together for one authorized review. Run only the `--folder` command again. Keep the inputs and results outside Git.
+
+**Read the result.** Compare `usable_time_bps` with `usable_arrival_bps`. Divide each by 100 for a percentage. Use `arrivals_by_state` to separate missing evidence from contradicting sources.
+
+[Operator guide](docs/operator-guide.md) · [Decision schema](docs/decision.schema.json) · [Save the decision privately](docs/bring-your-data.md#save-the-decision-privately)
+
+## Review a folder
+
+The folder command uses fictional inputs for this run. Only 5 of 10 leads arrive with usable territory data, despite 76.25% usable time.
+
+~~~sh
+python -I -B -S handoff.py --example
+~~~
+
+Expect `HOLD` and exit 3. Send the affected arrivals to the fallback queue and verify the original event clocks.
+
+[Set up your own folder](docs/bring-your-data.md) · [Expected summary](docs/example-decision.json) · [Change one condition](docs/changed-decision.json) · [Command reference](workflow.json)
+
+## Run the example
+
+From the project root, use Python 3.12 to run the fictional case locally.
+
+~~~sh
+python -I -B -S try_case.py
+python -I -B -S try_case.py --json
+~~~
+
+Use `--json` to inspect the evidence. A successful replay can include a held decision. Open [Review.html](Review.html) locally to compare the outcomes.
+
 ## How the decision works
 
 Use the source observation to set expiry and retrieval time to set first availability. Sweep every boundary in the reporting window. Merge consecutive unusable spans before measuring the longest interruption, including spans with different causes.
 
 ## Change the inputs
 
-Copy the necessary inputs to a private folder outside the repository. Preserve a baseline and use a separate, authorized source for the facts that govern the decision. Start with the bundled example below.
+Try one change in a separate practice copy. Keep the original as a baseline.
 
 ~~~sh
 python -I -B -S review.py examples/territory.json --json
@@ -57,23 +92,13 @@ Ask the routing owner to define the required quorum and a fallback before the fi
 
 Two feeds copied from the same upstream export do not provide independent confirmation. This measure describes one field over time. It cannot estimate conversion loss or the fraction of actual leads affected.
 
-## Review a folder
-
-Only 5 of 10 leads arrive with usable territory data, despite 76.25% usable time. This is the fictional input for the folder command.
-
-~~~sh
-python -I -B -S handoff.py --example
-~~~
-
-Expect `HOLD` and exit 3. Send the affected arrivals to the fallback queue and verify the original event clocks.
-
-[Set up your own folder](docs/bring-your-data.md) · [Expected summary](docs/example-decision.json) · [Change one condition](docs/changed-decision.json) · [Command reference](workflow.json)
-
 ## In the next review
 
 Compare the share of arrivals that needed fallback with the share of elapsed time the territory was unusable. Break out the longest gap and fallback response time by territory.
 
 [Compare both results and prepare the owner’s decision note](docs/decision-note.md)
+
+For the next step, test the expected owner against capacity and territory rules in [Route Audit](https://github.com/ai-gtm-co/revenue-skills/tree/main/skills/gtm-route-audit). Bring the assignment records separately.
 
 ## Scope and feedback
 

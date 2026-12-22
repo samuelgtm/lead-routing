@@ -4,22 +4,11 @@
 
 **Routing operations** · Measure how many arrivals fell inside a territory gap or conflict.
 
-## Reproduce the supplied decision
-
-Use Python 3.12 from the root of a complete copy. The commands use the standard library. No service or package installation is required.
-
-~~~sh
-python -I -B -S handoff.py --describe
-python -I -B -S handoff.py --example
-~~~
-
-**HOLD** · Only 5 of 10 leads arrive with usable territory data, despite 76.25% usable time.
-
-The two percentages use different denominators. The clock spans 8,000 ms. Five arrivals fall outside an eligible span, two in conflict and one each in insufficient, stale or withdrawn periods. A basis point is 0.01%.
-
-[Inspect the fictional decision](example-decision.json). Send the affected arrivals to the fallback queue and verify the original event clocks.
+[Map the files](#input-map) · [Read the decision](#what-to-take-to-the-meeting) · [Run the supplied case](#reproduce-the-supplied-decision)
 
 ## Set up a separate folder
+
+Use Python 3.12 from the root of a complete copy. The commands use the standard library. No service or package installation is required.
 
 Run both lines once unchanged to practice. The first creates a new sibling folder containing fictional inputs. The second reads that folder and returns the same decision in supplied mode. A copied example is still fictional.
 
@@ -44,6 +33,8 @@ Supply a UTF-8 arrivals.csv with lead_ref and received_ms. Use a separate opaque
 [See the changed decision](changed-decision.json) · Expected state `HOLD`.
 
 ## What to take to the meeting
+
+**Routing operations** — Compare `usable_time_bps` with `usable_arrival_bps`. Divide each by 100 for a percentage. Use `arrivals_by_state` to separate missing evidence from contradicting sources.
 
 Count arrivals during uncovered periods. Reconcile those arrivals with the fallback queue.
 
@@ -75,6 +66,19 @@ The result contains a state, an owner, the scope of the check and the next actio
 Check for duplicate arrival references, clock units, incomplete windows and contradictory source revisions.
 
 A completed replay and a decision answer different questions. The replay can pass while the decision is HOLD. Missing evidence can also cause a parser to reject a file. Treat every nonzero status as a stop.
+
+## Reproduce the supplied decision
+
+~~~sh
+python -I -B -S handoff.py --describe
+python -I -B -S handoff.py --example
+~~~
+
+**HOLD** · Only 5 of 10 leads arrive with usable territory data, despite 76.25% usable time.
+
+The two percentages use different denominators. The clock spans 8,000 ms. Five arrivals fall outside an eligible span, two in conflict and one each in insufficient, stale or withdrawn periods. A basis point is 0.01%.
+
+[Inspect the fictional decision](example-decision.json). Send the affected arrivals to the fallback queue and verify the original event clocks.
 
 ## Local operating limits
 
