@@ -1,0 +1,206 @@
+[
+  {
+    "arguments": [
+      "examples/territory.json",
+      "--json"
+    ],
+    "case": "Observed window",
+    "exit": 0,
+    "result": {
+      "authority": "none",
+      "duplicates": 1,
+      "duration_ms": {
+        "conflict": 600,
+        "insufficient": 700,
+        "stale": 200,
+        "usable": 6100,
+        "withdrawn": 400
+      },
+      "field": "territory",
+      "interruptions": 3,
+      "longest_unusable_ms": 1300,
+      "observation_ms": 8000,
+      "schema": "enrichment-sla/1",
+      "spans": [
+        {
+          "end_ms": 200,
+          "start_ms": 0,
+          "state": "insufficient"
+        },
+        {
+          "end_ms": 4000,
+          "start_ms": 200,
+          "state": "usable"
+        },
+        {
+          "end_ms": 4200,
+          "start_ms": 4000,
+          "state": "stale"
+        },
+        {
+          "end_ms": 4700,
+          "start_ms": 4200,
+          "state": "insufficient"
+        },
+        {
+          "end_ms": 5300,
+          "start_ms": 4700,
+          "state": "conflict"
+        },
+        {
+          "end_ms": 6800,
+          "start_ms": 5300,
+          "state": "usable"
+        },
+        {
+          "end_ms": 7200,
+          "start_ms": 6800,
+          "state": "withdrawn"
+        },
+        {
+          "end_ms": 8000,
+          "start_ms": 7200,
+          "state": "usable"
+        }
+      ],
+      "usable_bps": 7625,
+      "usable_ms": 6100
+    }
+  },
+  {
+    "arguments": [
+      "examples/without-retry.json",
+      "--json"
+    ],
+    "case": "Remove repeated fetch",
+    "exit": 0,
+    "result": {
+      "authority": "none",
+      "duplicates": 0,
+      "duration_ms": {
+        "conflict": 600,
+        "insufficient": 700,
+        "stale": 200,
+        "usable": 6100,
+        "withdrawn": 400
+      },
+      "field": "territory",
+      "interruptions": 3,
+      "longest_unusable_ms": 1300,
+      "observation_ms": 8000,
+      "schema": "enrichment-sla/1",
+      "spans": [
+        {
+          "end_ms": 200,
+          "start_ms": 0,
+          "state": "insufficient"
+        },
+        {
+          "end_ms": 4000,
+          "start_ms": 200,
+          "state": "usable"
+        },
+        {
+          "end_ms": 4200,
+          "start_ms": 4000,
+          "state": "stale"
+        },
+        {
+          "end_ms": 4700,
+          "start_ms": 4200,
+          "state": "insufficient"
+        },
+        {
+          "end_ms": 5300,
+          "start_ms": 4700,
+          "state": "conflict"
+        },
+        {
+          "end_ms": 6800,
+          "start_ms": 5300,
+          "state": "usable"
+        },
+        {
+          "end_ms": 7200,
+          "start_ms": 6800,
+          "state": "withdrawn"
+        },
+        {
+          "end_ms": 8000,
+          "start_ms": 7200,
+          "state": "usable"
+        }
+      ],
+      "usable_bps": 7625,
+      "usable_ms": 6100
+    }
+  },
+  {
+    "arguments": [
+      "examples/late-recovery.json",
+      "--json"
+    ],
+    "case": "Late recovery",
+    "exit": 0,
+    "result": {
+      "authority": "none",
+      "duplicates": 0,
+      "duration_ms": {
+        "conflict": 600,
+        "insufficient": 700,
+        "stale": 200,
+        "usable": 5400,
+        "withdrawn": 1100
+      },
+      "field": "territory",
+      "interruptions": 3,
+      "longest_unusable_ms": 1300,
+      "observation_ms": 8000,
+      "schema": "enrichment-sla/1",
+      "spans": [
+        {
+          "end_ms": 200,
+          "start_ms": 0,
+          "state": "insufficient"
+        },
+        {
+          "end_ms": 4000,
+          "start_ms": 200,
+          "state": "usable"
+        },
+        {
+          "end_ms": 4200,
+          "start_ms": 4000,
+          "state": "stale"
+        },
+        {
+          "end_ms": 4700,
+          "start_ms": 4200,
+          "state": "insufficient"
+        },
+        {
+          "end_ms": 5300,
+          "start_ms": 4700,
+          "state": "conflict"
+        },
+        {
+          "end_ms": 6800,
+          "start_ms": 5300,
+          "state": "usable"
+        },
+        {
+          "end_ms": 7900,
+          "start_ms": 6800,
+          "state": "withdrawn"
+        },
+        {
+          "end_ms": 8000,
+          "start_ms": 7900,
+          "state": "usable"
+        }
+      ],
+      "usable_bps": 6750,
+      "usable_ms": 5400
+    }
+  }
+]

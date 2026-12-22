@@ -1,0 +1,42 @@
+{
+  "authority": "none",
+  "checks": [
+    "Source revisions and evidence expiry",
+    "Contiguous outage duration",
+    "One arrival per reference in the same window"
+  ],
+  "commands": [
+    "python -I -B -S handoff.py --describe",
+    "python -I -B -S handoff.py --example",
+    "python -I -B -S handoff.py --init ../enrichment-freshness-input",
+    "python -I -B -S handoff.py --folder ../enrichment-freshness-input"
+  ],
+  "exits": {
+    "0": "REVIEW or successful setup",
+    "2": "INVALID",
+    "3": "HOLD",
+    "4": "UNVERIFIED"
+  },
+  "external_actions": 0,
+  "inputs": {
+    "arrivals.csv": "examples/arrivals.csv",
+    "territory.json": "examples/territory.json"
+  },
+  "not_checked": [
+    "Completeness of arrival exports",
+    "Independence of the upstream feeds",
+    "Causal impact on conversion"
+  ],
+  "output": "docs/decision.schema.json",
+  "parameters": {},
+  "purpose": "Measure how many arrivals fell inside a territory gap or conflict.",
+  "recovery": "Check for duplicate arrival references, clock units, incomplete windows and contradictory source revisions.",
+  "reviewer": "Routing operations",
+  "runtime": "Python 3.12",
+  "save": "Append --save PATH to --example or --folder. Requires a new private .json file outside this project.",
+  "schema": "revenue-workflow/1",
+  "scope": "local-only",
+  "telemetry": false,
+  "version": "0.3.0",
+  "workflow": "enrichment-freshness"
+}

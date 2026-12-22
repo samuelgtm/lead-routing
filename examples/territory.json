@@ -1,0 +1,78 @@
+{
+  "schema": "enrichment-window/1",
+  "field": "territory",
+  "sources": [
+    "crm",
+    "file"
+  ],
+  "quorum": 2,
+  "start_ms": 0,
+  "end_ms": 8000,
+  "ttl_ms": 4000,
+  "events": [
+    {
+      "source": "crm",
+      "revision": 1,
+      "observed_ms": 0,
+      "retrieved_ms": 0,
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "source": "file",
+      "revision": 1,
+      "observed_ms": 0,
+      "retrieved_ms": 200,
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "source": "crm",
+      "revision": 1,
+      "observed_ms": 0,
+      "retrieved_ms": 3900,
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "source": "file",
+      "revision": 2,
+      "observed_ms": 4100,
+      "retrieved_ms": 4200,
+      "state": "OBSERVED",
+      "value_key": "B"
+    },
+    {
+      "source": "crm",
+      "revision": 2,
+      "observed_ms": 4400,
+      "retrieved_ms": 4700,
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "source": "crm",
+      "revision": 3,
+      "observed_ms": 5000,
+      "retrieved_ms": 5300,
+      "state": "OBSERVED",
+      "value_key": "B"
+    },
+    {
+      "source": "file",
+      "revision": 3,
+      "observed_ms": 6700,
+      "retrieved_ms": 6800,
+      "state": "WITHDRAWN",
+      "value_key": null
+    },
+    {
+      "source": "file",
+      "revision": 4,
+      "observed_ms": 6900,
+      "retrieved_ms": 7200,
+      "state": "OBSERVED",
+      "value_key": "B"
+    }
+  ]
+}

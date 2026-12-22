@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "else": {
+    "not": {
+      "required": [
+        "input_sha256"
+      ]
+    },
+    "properties": {
+      "checked": {
+        "maxItems": 0
+      },
+      "facts": {
+        "maxProperties": 0
+      }
+    },
+    "required": [
+      "reason"
+    ]
+  },
+  "if": {
+    "properties": {
+      "state": {
+        "enum": [
+          "REVIEW",
+          "HOLD"
+        ]
+      }
+    }
+  },
+  "properties": {
+    "authority": {
+      "const": "none"
+    },
+    "checked": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "edition": {
+      "const": "0.3.0"
+    },
+    "external_actions": {
+      "const": 0
+    },
+    "facts": {
+      "type": "object"
+    },
+    "input_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "example",
+        "supplied"
+      ]
+    },
+    "next": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "owner": {
+      "const": "Routing operations"
+    },
+    "reason": {
+      "pattern": "^[A-Z_]+$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "revenue-decision/1"
+    },
+    "state": {
+      "enum": [
+        "REVIEW",
+        "HOLD",
+        "UNVERIFIED",
+        "INVALID"
+      ]
+    },
+    "unchecked": {
+      "const": [
+        "Completeness of arrival exports",
+        "Independence of the upstream feeds",
+        "Causal impact on conversion"
+      ]
+    },
+    "workflow": {
+      "const": "enrichment-freshness"
+    }
+  },
+  "required": [
+    "schema",
+    "workflow",
+    "edition",
+    "mode",
+    "owner",
+    "state",
+    "authority",
+    "external_actions",
+    "checked",
+    "unchecked",
+    "facts",
+    "next"
+  ],
+  "then": {
+    "not": {
+      "required": [
+        "reason"
+      ]
+    },
+    "properties": {
+      "checked": {
+        "const": [
+          "Source revisions and evidence expiry",
+          "Contiguous outage duration",
+          "One arrival per reference in the same window"
+        ]
+      },
+      "facts": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_arrivals": {},
+          "arrivals_by_state": {},
+          "longest_gap_ms": {},
+          "total_arrivals": {},
+          "usable_arrival_bps": {},
+          "usable_arrivals": {},
+          "usable_time_bps": {}
+        },
+        "required": [
+          "affected_arrivals",
+          "arrivals_by_state",
+          "longest_gap_ms",
+          "total_arrivals",
+          "usable_arrival_bps",
+          "usable_arrivals",
+          "usable_time_bps"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "input_sha256"
+    ]
+  },
+  "title": "A revenue decision for human review",
+  "type": "object"
+}

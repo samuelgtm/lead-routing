@@ -1,0 +1,36 @@
+{
+  "authority": "none",
+  "checked": [
+    "Source revisions and evidence expiry",
+    "Contiguous outage duration",
+    "One arrival per reference in the same window"
+  ],
+  "edition": "0.3.0",
+  "external_actions": 0,
+  "facts": {
+    "affected_arrivals": 4,
+    "arrivals_by_state": {
+      "conflict": 2,
+      "insufficient": 1,
+      "usable": 6,
+      "withdrawn": 1
+    },
+    "longest_gap_ms": 1300,
+    "total_arrivals": 10,
+    "usable_arrival_bps": 6000,
+    "usable_arrivals": 6,
+    "usable_time_bps": 7625
+  },
+  "input_sha256": "6d6fa91f373e5b71fcf88a322058ed1febb59fe7cbaaeba5dbac36a478c0cde9",
+  "mode": "supplied",
+  "next": "Send the affected arrivals to the fallback queue and verify the original event clocks.",
+  "owner": "Routing operations",
+  "schema": "revenue-decision/1",
+  "state": "HOLD",
+  "unchecked": [
+    "Completeness of arrival exports",
+    "Independence of the upstream feeds",
+    "Causal impact on conversion"
+  ],
+  "workflow": "enrichment-freshness"
+}

@@ -1,0 +1,70 @@
+{
+  "end_ms": 8000,
+  "events": [
+    {
+      "observed_ms": 0,
+      "retrieved_ms": 0,
+      "revision": 1,
+      "source": "crm",
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "observed_ms": 0,
+      "retrieved_ms": 200,
+      "revision": 1,
+      "source": "file",
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "observed_ms": 4100,
+      "retrieved_ms": 4200,
+      "revision": 2,
+      "source": "file",
+      "state": "OBSERVED",
+      "value_key": "B"
+    },
+    {
+      "observed_ms": 4400,
+      "retrieved_ms": 4700,
+      "revision": 2,
+      "source": "crm",
+      "state": "OBSERVED",
+      "value_key": "A"
+    },
+    {
+      "observed_ms": 5000,
+      "retrieved_ms": 5300,
+      "revision": 3,
+      "source": "crm",
+      "state": "OBSERVED",
+      "value_key": "B"
+    },
+    {
+      "observed_ms": 6700,
+      "retrieved_ms": 6800,
+      "revision": 3,
+      "source": "file",
+      "state": "WITHDRAWN",
+      "value_key": null
+    },
+    {
+      "observed_ms": 6900,
+      "retrieved_ms": 7900,
+      "revision": 4,
+      "source": "file",
+      "state": "OBSERVED",
+      "value_key": "B"
+    }
+  ],
+  "field": "territory",
+  "quorum": 2,
+  "schema": "enrichment-window/1",
+  "sources": [
+    "crm",
+    "file"
+  ],
+  "start_ms": 0,
+  "ttl_ms": 4000
+}
