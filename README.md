@@ -5,7 +5,7 @@
 
 **Measure how many leads your rules could route when they arrived.** A dashboard can show healthy feed uptime while a burst of inbound demand lands inside a stale or disputed territory window.
 
-[Map exports and run an agent review](docs/agent-run.md) · [Compare runs](docs/agent-run.md#compare-two-reviews)
+[Agent starter](docs/starter.md) · [CSV templates](docs/export-fields.md) · [Map exports and run an agent review](docs/agent-run.md) · [Compare runs](docs/agent-run.md#compare-two-reviews)
 
 [**Use your data**](#use-your-own-data) &nbsp; · &nbsp; [Output JSON](docs/example-decision.json) &nbsp; · &nbsp; [Arrival format](examples/arrivals.csv) &nbsp; · &nbsp; [Time-window logic](enrichment_freshness/enrichment.py)
 
@@ -35,6 +35,20 @@ The fictional territory is usable for 76.25% of the window. Only 5 of 10 leads a
 Inspect the [file with the duplicate retrieval removed](examples/without-retry.json). The time in agreement stays the same. Then compare the [later recovery](examples/late-recovery.json).
 
 [Saved outcomes](docs/results.json) &nbsp; · &nbsp; [Territory file](examples/territory.json)
+
+## How many leads need a fallback?
+
+Fictional replay with one change to the input.
+
+| L4 arrival | 4,000 ms | 3,999 ms |
+| --- | --- | --- |
+| Leads with a usable territory | 5 of 10 | 6 of 10 |
+| Fallback queue | 5 leads | 4 leads |
+| Review | [HOLD](docs/example-decision.json) | [HOLD](docs/changed-decision.json) |
+
+The territory expires at 4,000 ms. Moving one arrival across that boundary changes the queue even though coverage stays at 76.25% of the window.
+
+[Reproduce the change](docs/bring-your-data.md) · [Copy an agent prompt](docs/starter.md) · [See the inbound route](https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/routes.md#inbound)
 
 ## Use your own data
 
