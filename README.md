@@ -5,6 +5,8 @@
 
 **Measure how many leads your rules could route when they arrived.** A dashboard can show healthy feed uptime while a burst of inbound demand lands inside a stale or disputed territory window.
 
+[Map exports and run an agent review](docs/agent-run.md) · [Compare runs](docs/agent-run.md#compare-two-reviews)
+
 [**Use your data**](#use-your-own-data) &nbsp; · &nbsp; [Output JSON](docs/example-decision.json) &nbsp; · &nbsp; [Arrival format](examples/arrivals.csv) &nbsp; · &nbsp; [Time-window logic](enrichment_freshness/enrichment.py)
 
 | Exposure at the moment of arrival | What to expect |
