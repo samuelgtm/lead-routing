@@ -46,6 +46,37 @@ The territory expires at 4,000 ms. Moving one arrival across that boundary chang
 
 [Reproduce the change](docs/bring-your-data.md) · [Copy an agent prompt](docs/starter.md) · [See the inbound route](https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/routes.md#inbound)
 
+## Route leads during a coverage gap
+
+**Bring these records.** A lead arrival log in milliseconds and the effective territory revisions on the same clock. [Field map](docs/bring-your-data.md#input-map) · [Next review](https://github.com/MotiveGraph/approval-graph)
+
+From this checkout, use Python 3.12. Create `../packets` once in a private folder outside Git. The first command creates a fictional packet. The second produces a local decision.
+
+~~~sh
+python -I -B -S agent.py init ../packets/lead-routing
+python -I -B -S agent.py run ../packets/lead-routing --save ../lead-routing-decision.json
+~~~
+
+**Expected result · `HOLD`.** Five of ten arrivals need a fallback. Check conflict and expiry before assigning an owner. A business hold exits with code 3.
+
+For a real review, build a separate packet from one authorized export set. Replace every sample file together and use fresh output names. The required paths inside `lead-routing/` are `arrivals.csv`, `territory.json`.
+
+<details>
+<summary>Open this review in Revenue desk</summary>
+
+Use the matching [Revenue Skills installation](https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/team.md) alongside this checkout. Start here, then switch into the sibling directory.
+
+~~~sh
+cd ../revenue-skills
+python -I -B -S gtm.py workspace ../packets --out ../lead-routing-cut
+python -I -B -S gtm.py run-all ../lead-routing-cut --exports ../packets --only lead-routing --out ../lead-routing-checks
+python -I -B -S gtm.py dashboard ../lead-routing-cut --run ../lead-routing-checks --out ../lead-routing-desk.html
+~~~
+
+Open the local HTML file and select **Reviews** for the finding, next step and reviewer. Keep `lead-routing-checks/run.json` with the source cut. The [complete inbound review](https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/team.md#inbound) requires the other packets too.
+
+</details>
+
 ## Use your own data
 
 Use Python 3.12 in the project root. Start in a private workspace with a new sibling folder. The first command creates sample files. The second reads that folder locally.
