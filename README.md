@@ -13,6 +13,8 @@
 | **Read** | Usable time, the longest interruption and arrivals affected by conflict, expiry, withdrawal or insufficient evidence. |
 | **Routing operations** | Route affected arrivals to a fallback owner with the original response deadline. This tool measures coverage and leaves assignment to your routing system. |
 
+Run `python -I -B -S handoff.py --example --brief` for a short decision with the example files. Add `--brief` to your `--folder` command for the same view of a private export. The saved JSON keeps the exact values for reconciliation.
+
 ## When is a territory safe to use?
 
 The fictional territory is usable for 76.25% of the window. Only 5 of 10 leads arrive during those intervals. A repeated fetch at 3,900 ms carries an old observation, so the original territory still expires at 4,000 ms.
