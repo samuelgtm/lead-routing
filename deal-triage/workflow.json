@@ -1,0 +1,44 @@
+{
+  "authority": "none",
+  "checks": [
+    "Review clock and deadlines",
+    "Available slots",
+    "Unstaffed exposure by currency"
+  ],
+  "commands": [
+    "python -I -B -S handoff.py --describe",
+    "python -I -B -S handoff.py --example",
+    "python -I -B -S handoff.py --init ../../assignment-review-input",
+    "python -I -B -S handoff.py --folder ../../assignment-review-input --at 2026-12-01T15:01:00Z --slots 1"
+  ],
+  "exits": {
+    "0": "REVIEW or successful setup",
+    "2": "INVALID",
+    "3": "HOLD",
+    "4": "UNVERIFIED"
+  },
+  "external_actions": 0,
+  "inputs": {
+    "branch-queue.json": "examples/branch-queue.json"
+  },
+  "not_checked": [
+    "CRM site proof",
+    "Reviewer identity",
+    "Actual reassignment"
+  ],
+  "output": "docs/decision.schema.json",
+  "parameters": {
+    "at": "UTC in YYYY-MM-DDTHH:MM:SSZ at or after the export",
+    "slots": "Available reviewer slots, from 0 to 2500"
+  },
+  "purpose": "Find overdue exceptions that still lack a reviewer and quantify the backlog.",
+  "recovery": "Reacquire a current queue and the original due times. Confirm UTC and available reviewer slots.",
+  "reviewer": "Territory operations",
+  "runtime": "Python 3.12",
+  "save": "Append --save PATH to --example or --folder. Requires a new private .json file outside this project.",
+  "schema": "revenue-workflow/1",
+  "scope": "local-only",
+  "telemetry": false,
+  "version": "0.3.0",
+  "workflow": "assignment-review"
+}

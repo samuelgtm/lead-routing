@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline' 'self' file:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Assignment review · Routing operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f8;color:#162832;font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 clamp(16px,4vw,56px) 52px}
+header,.tools,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #cad4d7}header strong{font-size:21px;letter-spacing:-.7px}header span{color:#52636d;font-weight:400}
+button,.upload,select,input,textarea{color:inherit;font:inherit}button,.upload,select{border:1px solid #bac8cd;background:white;cursor:pointer;padding:9px 14px;border-radius:6px}button:hover,.upload:hover{background:#eef3f6}
+:focus-visible,.upload:focus-within{outline:3px solid #0857ab;outline-offset:4px}.upload{position:relative}.upload input{position:absolute;width:1px;height:1px;opacity:0}
+h1{margin:29px 0 2px;font-size:clamp(26px,4vw,38px);font-weight:610;line-height:1.2;letter-spacing:-1px}h2{font-size:21px;letter-spacing:-.4px;margin:0 0 16px}
+p{margin:5px 0 15px}small,.sub,dt{color:#52636d;font-size:14px}#notice{font-size:14px;color:#215964}#notice.error{color:#9b2814;font-weight:bold}
+.layout{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);gap:34px;margin-top:24px}
+aside label{display:block;font-size:14px;color:#415762;margin-bottom:6px}select{width:100%;margin-bottom:14px}
+#list{max-height:490px;overflow:auto;padding:5px}#list button{width:100%;text-align:left;display:grid;gap:4px;overflow-wrap:anywhere;margin-bottom:7px;background:transparent;border:1px solid transparent;box-shadow:none}
+#list button[aria-pressed=true]{border-color:#186055;background:#e1efeb}#list button:hover{border-color:#8aa0a2}
+article{background:white;border:1px solid #cfdbde;padding:clamp(16px,3vw,32px);border-radius:8px;overflow-wrap:anywhere}.amount{font-variant-numeric:tabular-nums;font-size:clamp(27px,5vw,43px);font-weight:570;letter-spacing:-1.5px;line-height:1.2;margin:4px 0 6px}
+.reason{color:#993619;font-weight:600}.line{display:flex;align-items:center;gap:16px;margin:11px 0}.line:before{content:"";width:11px;height:11px;border-radius:50%;background:#a44524;flex-shrink:0}.line.ok:before{background:#157464}.line span{width:85px;flex-shrink:0}
+code,textarea{font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;padding:16px 0;border-block:1px solid #dce4e8}dd{margin:0;font-weight:550}ul{padding-left:18px}details{margin:12px 0;color:#435b67}summary{cursor:pointer}#choices{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}#choices button[aria-pressed=true]{background:#104e49;color:white;border-color:#104e49}textarea{resize:vertical;width:100%;padding:12px;border:1px solid #b9cacd;border-radius:4px;background:#f5f8f8}footer{margin-top:22px}#draft{padding-top:12px}
+@media(max-width:705px){.layout{display:flex;flex-direction:column;gap:20px}aside{order:2}#list{max-height:270px}.tools{gap:6px}.tools>*{font-size:14px;padding:8px 11px}header{padding:13px 0}.line{gap:9px}.line span{width:63px;font-size:14px}dl{grid-template-columns:1fr}#choices button{font-size:14px}.amount{letter-spacing:-.8px}h1{margin-top:18px}}
+</style><link rel="stylesheet" href="../docs/design/fonts.css"><link rel="stylesheet" href="../docs/design/theme.css"></head>
+<body class="other"><main><header><strong>Routing <span> / Assignment review</span></strong>
+<div class="tools"><button id="reset">Use example</button><label class="upload">Open queue<input type="file" accept=".json,application/json" id="file"></label></div></header>
+<h1>Which assignments need a decision?</h1>
+<p id="notice" role="status"></p>
+<div class="layout"><aside><h2 id="count">Worklist</h2>
+<label for="filter">Currency</label><select id="filter"></select><div id="list"></div>
+<p class="sub" id="position"></p><div class="tools"><button id="prev">Previous</button><button id="next">Next</button></div></aside>
+<article aria-live="polite" aria-atomic="false"><div id="empty" hidden>No open cases in this file. Check the full book with its steward.</div><div id="record">
+<div class="row"><strong class="reason" id="why"></strong><code id="ref"></code></div><div class="amount" id="amount"></div><small id="unit"></small>
+<dl><div><dt>Current reviewer</dt><dd id="owner"></dd></div><div><dt>Original deadline</dt><dd id="due"></dd></div></dl>
+<div class="line"><span>Staged</span><code id="actual"></code></div><div class="line ok"><span>Expected</span><code id="expected"></code></div>
+<p id="tip"></p><details><summary>Source references and snapshot</summary><ul id="proof"></ul><code id="hash"></code></details>
+<div id="choices"></div><div id="draft" hidden><label for="args">Draft arguments for the steward</label><textarea id="args" rows="4" readonly></textarea><small>Include a fresh event ID in the protected terminal. The steward must check current access and evidence again. This file cannot apply any change.</small></div></div></article></div>
+<footer class="sub">Reads a local branch-queue/1 export. Keep the file private. No uploads, saved drafts or live actions. A previously exported file can become stale.</footer>
+<script id="fixture" type="application/json">{
+  "schema": "branch-queue/1",
+  "snapshot": "ded428827d1e62c6eaa35fbd6790a192b7c2b054df808615b077d715f1cdd2de",
+  "as_of": "2026-12-01T12:00:00Z",
+  "operator": "west-review",
+  "grant_revision": 4,
+  "admission": "READY_FOR_REVIEW",
+  "items": [
+    {
+      "reference": "deal-e9e4bb2e0402636c",
+      "reason": "BRANCH_MISMATCH",
+      "currency": "USD",
+      "exposure_minor": 4650001,
+      "state": "HOLD",
+      "expected": "branch-cf98fed40d6e1211",
+      "observed": "branch-8caaff817f53462a",
+      "evidence": [
+        "source/deal-e9e4bb2e0402636c",
+        "staged/deal-e9e4bb2e0402636c",
+        "map/1"
+      ],
+      "next": "Verify the approved branch key and contact before moving this deal.",
+      "owner": "west-review",
+      "due": "2026-12-01T15:00:00Z",
+      "view": "84d1408889d4524ff6ca7dec405fdb530d34c2a3eca3569b487a273424619513",
+      "actions": [
+        "correct",
+        "decline"
+      ],
+      "prior": null
+    }
+  ],
+  "authority": "none",
+  "state": "HOLD",
+  "external_actions": 0
+}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), sample=JSON.parse($("fixture").textContent);
+const labels={correct:"Review correction",restore:"Review reversal",decline:"Keep on hold"};
+const money=(n,c)=>new Intl.NumberFormat("en-US",{style:"currency",currency:c,currencyDisplay:"code"}).format(n/100);
+const date=x=>new Date(x).toISOString().slice(0,16).replace("T"," ")+" UTC";
+const validTime=x=>typeof x==="string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x.replace("Z",".000Z");
+let packet, visible=[], active=0, version=0;
+function validate(q){
+ const ids=new Set(), hash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
+ if(q.schema!=="branch-queue/1"||!hash(q.snapshot)||!validTime(q.as_of)||q.authority!=="none"||q.external_actions!==0||!["SITE_DISPUTE","READY_FOR_REVIEW"].includes(q.admission)||!Array.isArray(q.items)||q.items.length>10000||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(q.operator))throw Error();
+ for(const r of q.items){
+  if(!/^deal-[a-f0-9]{16}$/.test(r.reference)||ids.has(r.reference)||r.owner!==q.operator||!validTime(r.due)||!hash(r.view)||!/^([A-Z_]){2,64}$/.test(r.reason)||!["USD","EUR","CAD","GBP"].includes(r.currency)||!Number.isSafeInteger(r.exposure_minor)||r.exposure_minor<0||!Array.isArray(r.actions)||!r.actions.every(a=>Object.hasOwn(labels,a))||!Array.isArray(r.evidence)||!r.evidence.every(x=>typeof x==="string")||!["HOLD","ELIGIBLE"].includes(r.state)||typeof r.next!=="string")throw Error();
+  if(![r.expected,r.observed].every(x=>x===null||/^branch-[a-f0-9]{16}$/.test(x)))throw Error();
+  ids.add(r.reference);
+ }
+ if(q.state!==(q.items.some(r=>r.state==="HOLD")?"HOLD":"REVIEW"))throw Error();
+}
+function open(q,isSample){
+ validate(q);packet=q;$("filter").replaceChildren(new Option("All currencies",""),...[...new Set(q.items.map(r=>r.currency))].sort().map(c=>new Option(c,c)));
+ $("notice").className="";$("notice").textContent=(isSample?"Fictional example":"Local export")+" · "+date(q.as_of)+" · "+q.operator;
+ filter();
+}
+function filter(){
+ visible=packet.items.filter(x=>!$("filter").value||x.currency===$("filter").value).sort((a,b)=>a.due.localeCompare(b.due)||a.currency.localeCompare(b.currency)||b.exposure_minor-a.exposure_minor||a.reference.localeCompare(b.reference));
+ active=0;draw();
+}
+function move(n){active=Math.max(0,Math.min(visible.length-1,n));draw()}
+function draw(){
+ const row=visible[active];$("empty").hidden=!!row;$("record").hidden=!row;$("draft").hidden=true;$("args").value="";
+ $("prev").disabled=active===0;$("next").disabled=active>=visible.length-1;
+ $("count").textContent="Worklist ("+visible.length+")";$("position").textContent=row?"Showing "+(active+1)+" of "+visible.length:"";
+ const list=$("list");list.replaceChildren();
+ const first=Math.max(0,active-15);
+ visible.slice(first,first+32).forEach((item,j)=>{
+  const b=document.createElement("button"),n=j+first;
+  b.setAttribute("aria-pressed",String(n===active));b.textContent=money(item.exposure_minor,item.currency);
+  const desc=document.createElement("small");desc.textContent=date(item.due)+" · "+item.reference;
+  b.append(desc);b.onclick=()=>{move(n);list.querySelector('[aria-pressed="true"]').focus()};list.append(b)
+ });
+ if(!row)return;
+ const fields={why:row.reason.toLowerCase().replaceAll("_"," "),ref:row.reference,amount:money(row.exposure_minor,row.currency),unit:row.state==="HOLD"?"Open exposure on hold":"No open exposure on hold",owner:row.owner,due:date(row.due),actual:row.observed||"Missing",expected:row.expected||"Unresolved",tip:row.next,hash:packet.snapshot};
+ for(const [id,value] of Object.entries(fields))$(id).textContent=value;
+ $("proof").replaceChildren(...row.evidence.map(x=>{const li=document.createElement("li");li.textContent=x;return li}));
+ $("choices").replaceChildren(...row.actions.map(action=>{
+  const b=document.createElement("button");b.textContent=labels[action];b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{for(const c of $("choices").children)c.setAttribute("aria-pressed",String(b===c));$("draft").hidden=false;
+   $("args").value="--ref "+row.reference+" --view "+row.view+" --decide "+action;
+   $("args").focus();$("args").select()};return b;
+ }));
+}
+$("filter").onchange=filter;$("prev").onclick=()=>move(active-1);$("next").onclick=()=>move(active+1);
+$("reset").onclick=()=>{version++;open(sample,true);$("file").value=""};
+$("file").onchange=async()=>{
+ const f=$("file").files[0];if(!f)return;const v=++version;
+ try{if(f.size>8388608)throw Error();const data=JSON.parse(await f.text());if(v===version)open(data,false)}
+ catch{if(v===version){$("notice").textContent="Could not read that queue. Use a current redacted export up to 8 MiB. The previous view stays open.";$("notice").className="error"}}
+ finally{if(v===version)$("file").value=""}
+};
+open(sample,true);
+</script></main></body></html>

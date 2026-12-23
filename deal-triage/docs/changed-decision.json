@@ -1,0 +1,36 @@
+{
+  "authority": "none",
+  "checked": [
+    "Review clock and deadlines",
+    "Available slots",
+    "Unstaffed exposure by currency"
+  ],
+  "edition": "0.3.0",
+  "external_actions": 0,
+  "facts": {
+    "additional_slots_to_cover_now": 1,
+    "allocated": 0,
+    "batches_at_current_capacity": null,
+    "held_minor": {
+      "USD": 4650001
+    },
+    "overdue": 1,
+    "overdue_without_reviewer": 1,
+    "waiting": 1,
+    "waiting_minor": {
+      "USD": 4650001
+    }
+  },
+  "input_sha256": "044e15d80fc8360161479edb7eba1c14b9cf112e2e95b23d718bd56ef3859c62",
+  "mode": "supplied",
+  "next": "Escalate overdue unstaffed work and preserve original deadlines.",
+  "owner": "Territory operations",
+  "schema": "revenue-decision/1",
+  "state": "HOLD",
+  "unchecked": [
+    "CRM site proof",
+    "Reviewer identity",
+    "Actual reassignment"
+  ],
+  "workflow": "assignment-review"
+}

@@ -14,3 +14,9 @@ Supply these companion files from the same review scope where applicable. `terri
 | --- | --- | --- |
 | `lead_ref` | Unique arrival reference | `L1` |
 | `received_ms` | Integer milliseconds on the territory event clock | `200` |
+
+## Review links for the combined review
+
+[Blank link template](../templates/review-links.csv) · [Fictional example](../examples/review-links.csv) · [Match rules](combined.md)
+
+The optional combined workflow uses `lead_ref` from the arrival export, `reference` from a held queue item and `snapshot` from that queue. Keep each lead on at most one row. Leave the file header alone when there are no verified matches.

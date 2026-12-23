@@ -1,0 +1,7 @@
+# Deal Triage
+
+Run from this module directory.
+
+- [Prompts](docs/starter.md)
+- [Agent interface](docs/agent-run.md)
+- [Combined review](../docs/combined.md)

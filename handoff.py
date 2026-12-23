@@ -77,7 +77,7 @@ def decide(state, facts, action):
     return {"state": state, "facts": facts, "next": action}
 
 
-def evaluate(d, params, tmp):
+def evaluate(d, params, tmp, *, arrival_states=None):
     from bisect import bisect_right
     result = command("review.py", d / "territory.json", "--json")
     spans = result["spans"]
@@ -95,6 +95,8 @@ def evaluate(d, params, tmp):
             i = bisect_right(starts, tick) - 1
             check(i >= 0 and tick < spans[i]["end_ms"], "SCOPE_UNPROVEN")
             traffic[spans[i]["state"]] += 1
+            if arrival_states is not None:
+                arrival_states[row[0]] = spans[i]["state"]
     check(seen, "INCOMPLETE")
     usable = traffic["usable"]
     blocked = len(seen) - usable

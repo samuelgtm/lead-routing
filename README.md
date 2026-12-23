@@ -3,19 +3,15 @@
   <img src="docs/cover.svg" width="1200" alt="Lead Routing · Check territory evidence when each inbound lead arrives.">
 </picture></h1>
 
-**Measure how many leads your rules could route when they arrived.** A dashboard can show healthy feed uptime while a burst of inbound demand lands inside a stale or disputed territory window.
+**Find leads that arrived without a usable territory and check who can review them.** Lead Routing replays each arrival. Its Deal Triage module matches confirmed exceptions to the staffed queue without resetting deadlines.
 
-[Agent starter](docs/starter.md) · [CSV templates](docs/export-fields.md) · [Map exports and run an agent review](docs/agent-run.md) · [Compare runs](docs/agent-run.md#compare-two-reviews)
+```sh
+python -I -B -S agent.py combined example
+```
 
-[**Use your data**](#use-your-own-data) &nbsp; · &nbsp; [Output JSON](docs/example-decision.json) &nbsp; · &nbsp; [Arrival format](examples/arrivals.csv) &nbsp; · &nbsp; [Time-window logic](enrichment_freshness/enrichment.py)
+Five of ten example arrivals need a fallback. One links to a staffed case. **Four still need a match.** The linked deal stays on hold even after a reviewer takes it.
 
-| Exposure at the moment of arrival | What to expect |
-| --- | --- |
-| **Bring** | Timestamped territory observations, retrieval times and one row per lead arrival on the same clock. |
-| **Read** | Usable time, the longest interruption and arrivals affected by conflict, expiry, withdrawal or insufficient evidence. |
-| **Routing operations** | Route affected arrivals to a fallback owner with the original response deadline. This tool measures coverage and leaves assignment to your routing system. |
-
-Run `python -I -B -S handoff.py --example --brief` for a short decision with the example files. Add `--brief` to your `--folder` command for the same view of a private export. The saved JSON keeps the exact values for reconciliation.
+[**Run with your exports**](docs/combined.md) · [Deal Triage](deal-triage/README.md) · [CSV templates](docs/export-fields.md) · [Agent starter](docs/starter.md)
 
 ## When is a territory safe to use?
 

@@ -1,0 +1,122 @@
+[
+  {
+    "arguments": [
+      "--queue",
+      "examples/branch-queue.json",
+      "--slots",
+      "0",
+      "--at",
+      "2026-12-01T14:59:00Z"
+    ],
+    "case": "No reviewer",
+    "exit": 3,
+    "result": {
+      "allocated": 0,
+      "as_of": "2026-12-01T14:59:00Z",
+      "authority": "none",
+      "available": 0,
+      "external_actions": 0,
+      "held_by_currency": {
+        "USD": 4650001
+      },
+      "operator": "west-review",
+      "schema": "branch-worklist/1",
+      "snapshot": "ded428827d1e62c6eaa35fbd6790a192b7c2b054df808615b077d715f1cdd2de",
+      "state": "HOLD",
+      "waiting": 1,
+      "worklist": [
+        {
+          "assignment": "WAITING",
+          "currency": "USD",
+          "due": "2026-12-01T15:00:00Z",
+          "exposure_minor": 4650001,
+          "overdue": false,
+          "owner": "west-review",
+          "reason": "BRANCH_MISMATCH",
+          "reference": "deal-e9e4bb2e0402636c",
+          "view": "84d1408889d4524ff6ca7dec405fdb530d34c2a3eca3569b487a273424619513"
+        }
+      ]
+    }
+  },
+  {
+    "arguments": [
+      "--queue",
+      "examples/branch-queue.json",
+      "--slots",
+      "1",
+      "--at",
+      "2026-12-01T15:00:00Z"
+    ],
+    "case": "Deadline",
+    "exit": 3,
+    "result": {
+      "allocated": 1,
+      "as_of": "2026-12-01T15:00:00Z",
+      "authority": "none",
+      "available": 1,
+      "external_actions": 0,
+      "held_by_currency": {
+        "USD": 4650001
+      },
+      "operator": "west-review",
+      "schema": "branch-worklist/1",
+      "snapshot": "ded428827d1e62c6eaa35fbd6790a192b7c2b054df808615b077d715f1cdd2de",
+      "state": "HOLD",
+      "waiting": 0,
+      "worklist": [
+        {
+          "assignment": "REVIEW",
+          "currency": "USD",
+          "due": "2026-12-01T15:00:00Z",
+          "exposure_minor": 4650001,
+          "overdue": false,
+          "owner": "west-review",
+          "reason": "BRANCH_MISMATCH",
+          "reference": "deal-e9e4bb2e0402636c",
+          "view": "84d1408889d4524ff6ca7dec405fdb530d34c2a3eca3569b487a273424619513"
+        }
+      ]
+    }
+  },
+  {
+    "arguments": [
+      "--queue",
+      "examples/branch-queue.json",
+      "--slots",
+      "1",
+      "--at",
+      "2026-12-01T15:01:00Z"
+    ],
+    "case": "One minute late",
+    "exit": 3,
+    "result": {
+      "allocated": 1,
+      "as_of": "2026-12-01T15:01:00Z",
+      "authority": "none",
+      "available": 1,
+      "external_actions": 0,
+      "held_by_currency": {
+        "USD": 4650001
+      },
+      "operator": "west-review",
+      "schema": "branch-worklist/1",
+      "snapshot": "ded428827d1e62c6eaa35fbd6790a192b7c2b054df808615b077d715f1cdd2de",
+      "state": "HOLD",
+      "waiting": 0,
+      "worklist": [
+        {
+          "assignment": "REVIEW",
+          "currency": "USD",
+          "due": "2026-12-01T15:00:00Z",
+          "exposure_minor": 4650001,
+          "overdue": true,
+          "owner": "west-review",
+          "reason": "BRANCH_MISMATCH",
+          "reference": "deal-e9e4bb2e0402636c",
+          "view": "84d1408889d4524ff6ca7dec405fdb530d34c2a3eca3569b487a273424619513"
+        }
+      ]
+    }
+  }
+]

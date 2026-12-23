@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
+BASE = ROOT = Path(__file__).resolve().parent
 TOOL = "lead-routing"
 EXITS = {"INVALID": 2, "HOLD": 3, "UNVERIFIED": 4, "REVIEW": 0}
 LIMIT = 8 * 1024 * 1024
@@ -54,7 +54,7 @@ def absolute(value):
 
 def write(path, data, suffix):
     path = absolute(path)
-    if (path.suffix.lower() != suffix or path.resolve() != path or path.is_relative_to(ROOT)
+    if (path.suffix.lower() != suffix or path.resolve() != path or path.is_relative_to(BASE)
             or not path.parent.is_dir() or path.exists()):
         raise Problem("OUTPUT_PATH", "Choose a new private " + suffix + " file outside the project.")
     with path.open("xb") as stream:
@@ -251,6 +251,8 @@ def action_csv(result):
     writer.writerow(["tool", "state", "owner", "file", "field", "reason", "indicator", "value", "next"])
     facts = result.get("decision", {}).get("facts", {})
     signal = "affected_arrivals" if "affected_arrivals" in facts else ""
+    if TOOL == "deal-triage":
+        signal = "overdue_without_reviewer" if "overdue_without_reviewer" in facts else ""
     value = json.dumps(facts[signal], sort_keys=True) if signal else ""
     for item in result.get("issues") or [result]:
         row = [TOOL, result["state"], result.get("owner", ""), item.get("file", ""),
@@ -259,10 +261,82 @@ def action_csv(result):
     return buf.getvalue().encode("utf-8")
 
 
+def paired(args):
+    """Read one fixed packet, keeping the original single-tool contracts intact."""
+    sys.path.insert(0, str(BASE))
+    import paired_review as review
+    parser = Parser(allow_abbrev=False, prog="agent.py combined")
+    parser.add_argument("action", choices=["describe", "example", "init", "run"])
+    parser.add_argument("folder", nargs="?")
+    parser.add_argument("--at")
+    parser.add_argument("--slots")
+    parser.add_argument("--save")
+    parser.add_argument("--map", dest="mapping")
+    opt = parser.parse_args(args)
+    params = {key: getattr(opt, key) for key in ("at", "slots") if getattr(opt, key) is not None}
+    if (bool(opt.folder) != (opt.action in ("init", "run"))
+            or set(params) != (set(review.DEFAULT) if opt.action == "run" else set())
+            or (opt.mapping and opt.action != "run")
+            or (opt.save and opt.action in ("init", "describe"))):
+        raise Problem("ARGUMENTS", "Use combined describe for the packet files and controls.")
+    if opt.action == "describe":
+        return record(state="DESCRIBED", inputs=list(review.INPUTS), parameters=review.CONTROLS,
+                      owner=review.OWNER, example="python -I -B -S agent.py combined example")
+    folder = absolute(opt.folder) if opt.folder else None
+    if opt.action == "run":
+        files = snapshot(folder, {"inputs": review.INPUTS})
+    else:
+        files = {name: read(BASE / sample) for name, sample in review.INPUTS.items()}
+        params = review.DEFAULT
+    if opt.action == "init":
+        if folder.exists() or folder.resolve() != folder or folder.is_relative_to(BASE):
+            raise Problem("FOLDER", "Choose a new private folder outside this project.")
+        folder.mkdir()
+        for name, data in files.items():
+            with (folder / name).open("xb") as out:
+                out.write(data)
+        return record(state="COPIED", fictional=True, files=list(files))
+    originals = files
+    if opt.mapping:
+        profile = read(absolute(opt.mapping))
+        files = project(files, decode(profile), TOOL)
+    for name, data in files.items():
+        if name.endswith(".json"):
+            decode(data.decode("utf-8-sig"))
+    with tempfile.TemporaryDirectory(prefix="joined-review-") as work:
+        packet = Path(work)
+        for name, data in files.items():
+            (packet / name).write_bytes(data)
+        result = review.evaluate(packet, params)
+    if folder and (originals != snapshot(folder, {"inputs": review.INPUTS})
+                   or (opt.mapping and read(absolute(opt.mapping)) != profile)):
+        return record(state="UNVERIFIED", reason="INPUT_CHANGED", next="Repeat with a frozen packet.")
+    digests = {key: hashlib.sha256(data).hexdigest() for key, data in files.items()}
+    if opt.mapping:
+        digests["mapping"] = hashlib.sha256(profile).hexdigest()
+        digests["original"] = {name: hashlib.sha256(data).hexdigest() for name, data in originals.items()}
+    key = json.dumps([TOOL, "combined/1", params, digests], sort_keys=True).encode()
+    result = record(**result, owner=review.OWNER, mode="supplied" if folder else "example",
+                    review="combined/1", input_sha256=hashlib.sha256(key).hexdigest())
+    if opt.save:
+        write(opt.save, (json.dumps(result, indent=2) + "\n").encode(), ".json")
+    return result
+
+
+
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = Parser(allow_abbrev=False)
+    if sys.argv[1:2] == ["combined"]:
+        return paired(sys.argv[2:])
+    if sys.argv[1:2] == ["deal-triage"]:
+        global ROOT, TOOL, CSV_FIELDS
+        TOOL = sys.argv.pop(1)
+        ROOT = BASE / TOOL
+        CSV_FIELDS = {}
+    parser = Parser(allow_abbrev=False, epilog="Also available: combined describe or deal-triage describe")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=Parser)
     sub.add_parser("describe")
     sub.add_parser("init").add_argument("folder")
@@ -286,10 +360,11 @@ def main():
     args = parser.parse_args()
     spec = decode(read(ROOT / "workflow.json"))
     if args.command == "describe":
-        return record(state="DESCRIBED", commands=list(sub.choices), contract=spec)
+        return record(state="DESCRIBED", commands=list(sub.choices), contract=spec,
+                      modules=["combined", "deal-triage"] if ROOT == BASE else [])
     if args.command == "init":
         dest = absolute(args.folder)
-        if dest.exists() or dest.is_relative_to(ROOT) or dest.resolve() != dest:
+        if dest.exists() or dest.is_relative_to(BASE) or dest.resolve() != dest:
             raise Problem("FOLDER", "Choose a new folder outside this project.")
         dest.mkdir()
         for name, src in spec["inputs"].items():
@@ -323,7 +398,7 @@ if __name__ == "__main__":
         response = main()
     except Problem as error:
         response = record(**error.data)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, csv.Error, subprocess.SubprocessError):
         response = record(state="INVALID", reason="LOCAL_INPUT", next="Check input format, runtime and paths.")
     print(json.dumps(response, sort_keys=True))
     raise SystemExit(EXITS.get(response["state"], 0))

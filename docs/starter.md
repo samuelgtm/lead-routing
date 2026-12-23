@@ -1,5 +1,9 @@
 # Lead Routing agent starter
 
+## Combine both checks
+
+> Run `python -I -B -S agent.py combined example` in this checkout. Read stdout even on a hold. Report linked and unmatched fallback arrivals, waiting cases and overdue work separately. Count a linked deal once per currency and retain all holds. Label the case fictional. For private work request the files and controls in [the combined input guide](combined.md). Keep all processing local. Never send or write to a CRM.
+
 ## Rehearse with the bundled case
 
 > From the trusted lead-routing checkout, run `python -I -B -S agent.py example`. Read the JSON even on exit 3. Give routing operations a shift handoff. Separate time coverage from arrival coverage, break down fallback demand by cause and identify the event clocks to verify. Label the result fictional. Cite the exact fields or stop reason. Explain which conclusion changes in [the second case](changed-decision.json) and why. Use only local files.

@@ -16,3 +16,6 @@ Run python -I -B -S handoff.py --example from the complete repository root. The 
 - [Run, compare and route decisions](docs/agent-run.md) with `python -I -B -S agent.py describe`. Read `state` before using any result.
 - [Task prompts and decision boundaries](docs/starter.md)
 - [Export templates and field meanings](docs/export-fields.md)
+
+- [Combined review](docs/combined.md). Use `python -I -B -S agent.py combined describe` for inputs and controls.
+- [Deal Triage](deal-triage/README.md). Use `python -I -B -S agent.py deal-triage describe` to review only this step.

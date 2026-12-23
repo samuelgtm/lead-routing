@@ -1,4 +1,8 @@
-# Run lead-routing from an agent
+# Combined and independent reviews
+
+Run `python -I -B -S agent.py combined describe` for the [combined review](combined.md) or `python -I -B -S agent.py deal-triage describe` for [Deal Triage](../deal-triage/docs/agent-run.md). The original commands below still review territory coverage alone.
+
+## Run lead-routing from an agent
 
 Map Lead ID and Arrival ms. Keep both timestamps and territory expiry on the same clock.
 
