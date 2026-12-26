@@ -1,0 +1,83 @@
+{
+  "schema": "staffing/1",
+  "fictional": true,
+  "scope": "S1",
+  "start": "2027-03-14T06:30:00Z",
+  "end": "2027-03-14T09:30:00Z",
+  "offsets": [
+    {
+      "from": "2027-03-14T06:30:00Z",
+      "minutes": -300
+    },
+    {
+      "from": "2027-03-14T07:00:00Z",
+      "minutes": -240
+    }
+  ],
+  "holidays": [],
+  "escalate_after": 10,
+  "spillover": {
+    "Q3": "Q2"
+  },
+  "specialist": "W3",
+  "workers": [
+    {
+      "id": "W1",
+      "territories": [
+        "T1",
+        "T2"
+      ],
+      "queues": [
+        "Q1",
+        "Q2"
+      ],
+      "shifts": [
+        [
+          "2027-03-14",
+          "01:30",
+          "05:30"
+        ]
+      ],
+      "absences": [
+        [
+          "2027-03-14T08:10:00Z",
+          "2027-03-14T08:25:00Z"
+        ]
+      ]
+    },
+    {
+      "id": "W2",
+      "territories": [
+        "T1"
+      ],
+      "queues": [
+        "Q1"
+      ],
+      "shifts": [
+        [
+          "2027-03-14",
+          "01:30",
+          "05:30"
+        ]
+      ],
+      "absences": []
+    },
+    {
+      "id": "W3",
+      "territories": [
+        "T2"
+      ],
+      "queues": [
+        "Q1"
+      ],
+      "shifts": [
+        [
+          "2027-03-14",
+          "03:00",
+          "05:30"
+        ]
+      ],
+      "absences": []
+    }
+  ]
+}
