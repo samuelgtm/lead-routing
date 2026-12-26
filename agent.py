@@ -385,7 +385,11 @@ def paired(args):
     parser.add_argument("--slots")
     parser.add_argument("--save")
     parser.add_argument("--map", dest="mapping")
+    parser.add_argument("--expect", help="Earlier combined receipt for the exact same inputs.")
     opt = parser.parse_args(args)
+    if opt.expect and opt.action != "run":
+        raise Problem("ARGUMENTS", "Use --expect with combined run only.")
+    inputs = dict(review.INPUTS)
     params = {key: getattr(opt, key) for key in ("at", "slots") if getattr(opt, key) is not None}
     if (bool(opt.folder) != (opt.action in ("init", "run"))
             or set(params) != (set(review.DEFAULT) if opt.action == "run" else set())
@@ -393,13 +397,13 @@ def paired(args):
             or (opt.save and opt.action in ("init", "describe"))):
         raise Problem("ARGUMENTS", "Use combined describe for the packet files and controls.")
     if opt.action == "describe":
-        return record(state="DESCRIBED", inputs=list(review.INPUTS), parameters=review.CONTROLS,
+        return record(state="DESCRIBED", inputs=list(inputs), parameters=review.CONTROLS,
                       owner=review.OWNER, example="python -I -B -S agent.py combined example")
     folder = absolute(opt.folder) if opt.folder else None
     if opt.action == "run":
-        files = snapshot(folder, {"inputs": review.INPUTS})
+        files = snapshot(folder, {"inputs": inputs})
     else:
-        files = {name: read(BASE / sample) for name, sample in review.INPUTS.items()}
+        files = {name: read(BASE / sample) for name, sample in inputs.items()}
         params = review.DEFAULT
     if opt.action == "init":
         if folder.exists() or folder.resolve() != folder or folder.is_relative_to(BASE):
@@ -409,6 +413,8 @@ def paired(args):
             with (folder / name).open("xb") as out:
                 out.write(data)
         return record(state="COPIED", fictional=True, files=list(files))
+    profile = None
+    contract = "combined/1"
     originals = files
     if opt.mapping:
         profile = read(absolute(opt.mapping))
@@ -416,27 +422,30 @@ def paired(args):
     for name, data in files.items():
         if name.endswith(".json"):
             decode(data.decode("utf-8-sig"))
+    pins = {key: hashlib.sha256(data).hexdigest() for key, data in originals.items()}
+    mapping = hashlib.sha256(profile).hexdigest() if profile is not None else None
+    key = json.dumps([TOOL, contract, params, pins, mapping], sort_keys=True).encode()
+    fingerprint = hashlib.sha256(key).hexdigest()
+    if opt.expect:
+        expected = decode(read(absolute(opt.expect)))
+        if (expected.get("review") != contract or expected.get("tool") != TOOL
+                or expected.get("input_sha256") != fingerprint or expected.get("external_actions") != 0
+                or expected.get("authority") != "none"):
+            return record(state="UNVERIFIED", reason="STALE_RECEIPT",
+                          next="A file, mapping, clock or reference changed. Request a fresh review.")
     with tempfile.TemporaryDirectory(prefix="joined-review-") as work:
         packet = Path(work)
         for name, data in files.items():
             (packet / name).write_bytes(data)
         result = review.evaluate(packet, params)
-    if folder and (originals != snapshot(folder, {"inputs": review.INPUTS})
-                   or (opt.mapping and read(absolute(opt.mapping)) != profile)):
+    if ((folder and originals != snapshot(folder, {"inputs": inputs}))
+            or (opt.mapping and read(absolute(opt.mapping)) != profile)):
         return record(state="UNVERIFIED", reason="INPUT_CHANGED", next="Repeat with a frozen packet.")
-    digests = {key: hashlib.sha256(data).hexdigest() for key, data in files.items()}
-    if opt.mapping:
-        digests["mapping"] = hashlib.sha256(profile).hexdigest()
-        digests["original"] = {name: hashlib.sha256(data).hexdigest() for name, data in originals.items()}
-    key = json.dumps([TOOL, "combined/1", params, digests], sort_keys=True).encode()
     result = record(**result, owner=review.OWNER, mode="supplied" if folder else "example",
-                    review="combined/1", input_sha256=hashlib.sha256(key).hexdigest())
+                    review=contract, input_sha256=fingerprint, source_sha256=pins, mapping_sha256=mapping)
     if opt.save:
         write(opt.save, (json.dumps(result, indent=2) + "\n").encode(), ".json")
     return result
-
-
-
 
 
 def main():
