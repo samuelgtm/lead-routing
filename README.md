@@ -151,3 +151,13 @@ For the next step, test the expected owner against capacity and territory rules 
 Version 0.3.0. Original material is covered by the [MIT license](LICENSE). See the [scope and exclusions](NOTICE.md). After extraction, open [Handbook.html](Handbook.html) to search the guides offline. On GitHub the HTML links display source code. [Safe use](SECURITY.md) · [Report a discrepancy](CONTRIBUTING.md)
 
 [Type and illustration notices](docs/design/README.md)
+
+## Carry the original arrival into the response queue
+
+```sh
+python -I -B -S arrival_evidence.py --example --origin 2026-11-06T21:49:56Z --save ../arrivals.json
+```
+
+The fourth arrival lands exactly at 21:50 UTC when its territory goes stale. The [response clock](https://github.com/ai-gtm-co/revenue-skills/tree/main/skills/gtm-lead-response) can read this file with `--routing` alongside its `--clock` example. It reports a fallback check regardless of the rep's response speed.
+
+For local work replace `--example` with `--folder ../packet` and set the independently verified instant corresponding to `received_ms = 0`. Keep the original IDs, both source files and the resulting receipt private. The command refuses an existing destination. A receipt captures territory state and source hashes. It cannot establish who replied or grant permission to contact a lead.
