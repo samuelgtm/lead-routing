@@ -26,4 +26,4 @@ Use the actual review clock and capacity. The check requires an increased grant 
 
 [Get the source queues](https://github.com/samuelgtm/crm-diff/blob/main/docs/private-import.md#transfer-a-disputed-deal) · [Check the downstream approvals](https://github.com/MotiveGraph/approval-graph#check-a-transferred-case)
 
-[Original repository and release history](https://github.com/samuelgtm/deal-triage). No open-source license is supplied for this module.
+[Original repository and release history](https://github.com/samuelgtm/deal-triage). This edition includes the [MIT license](LICENSE). See the [scope and exclusions](../NOTICE.md).
