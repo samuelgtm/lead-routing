@@ -119,18 +119,42 @@ button{border:1px solid var(--rule);color:var(--link);background:var(--paper);bo
 <a href="#doc-docs--design--readme">Lead Routing illustrations</a>
 <a href="#doc-docs--replay">Replay the decision</a>
 <a href="#doc-contributing">Report a discrepancy</a>
-<a href="#doc-security">Safe use</a></nav><p role="status" class="nothing" hidden>No matching guides. Try another term.</p></div></aside>
+<a href="#doc-security">Safe use</a>
+<a href="#doc-notice">License scope</a>
+<a href="#doc-docs--agent-run">Combined and independent reviews</a></nav><p role="status" class="nothing" hidden>No matching guides. Try another term.</p></div></aside>
 <main><label id="section-nav" class="jump" hidden><span>ON THIS PAGE</span><select aria-label="Jump to section"></select></label><article id="doc-readme" tabindex="-1" aria-label="Overview"><h1><picture>  <source media="(max-width: 600px)" srcset="docs/cover-small.svg">  <img src="docs/cover.svg" width="1200" alt="Lead Routing · Check territory evidence when each inbound lead arrives."></picture></h1>
-<p><strong>Measure how many leads your rules could route when they arrived.</strong> A dashboard can show healthy feed uptime while a burst of inbound demand lands inside a stale or disputed territory window.</p>
-<p><a href="#doc-readme___use-your-own-data"><strong>Use your data</strong></a>   ·   <a href="docs/example-decision.json">Output JSON</a>   ·   <a href="examples/arrivals.csv">Arrival format</a>   ·   <a href="enrichment_freshness/enrichment.py">Time-window logic</a></p>
-<div class="table intro-table" tabindex="0"><table><thead><tr><th>Exposure at the moment of arrival</th><th>What to expect</th></tr></thead><tbody><tr><td><strong>Bring</strong></td><td>Timestamped territory observations, retrieval times and one row per lead arrival on the same clock.</td></tr><tr><td><strong>Read</strong></td><td>Usable time, the longest interruption and arrivals affected by conflict, expiry, withdrawal or insufficient evidence.</td></tr><tr><td><strong>Routing operations</strong></td><td>Route affected arrivals to a fallback owner with the original response deadline. This tool measures coverage and leaves assignment to your routing system.</td></tr></tbody></table></div>
-<p>Run <code>python -I -B -S handoff.py --example --brief</code> for a short decision with the example files. Add <code>--brief</code> to your <code>--folder</code> command for the same view of a private export. The saved JSON keeps the exact values for reconciliation.</p>
+<p><strong>Find leads that arrived without a usable territory and check who can review them.</strong> Lead Routing replays each arrival. Its Deal Triage module matches confirmed exceptions to the staffed queue without resetting deadlines.</p>
+<pre><code>python -I -B -S agent.py combined example</code></pre>
+<p>Five of ten example arrivals need a fallback. One links to a staffed case. <strong>Four still need a match.</strong> The linked deal stays on hold even after a reviewer takes it.</p>
+<p><a href="docs/combined.md"><strong>Run with your exports</strong></a> · <a href="deal-triage/README.md">Deal Triage</a> · <a href="docs/export-fields.md">CSV templates</a> · <a href="docs/starter.md">Agent starter</a></p>
 <h2 id="doc-readme___when-is-a-territory-safe-to-use">When is a territory safe to use?</h2>
 <p>The fictional territory is usable for 76.25% of the window. Only 5 of 10 leads arrive during those intervals. A repeated fetch at 3,900 ms carries an old observation, so the original territory still expires at 4,000 ms.</p>
 <figure data-picture aria-labelledby="fig-1"><picture>  <source media="(max-width: 600px)" srcset="docs/decision-small.svg">  <img src="docs/decision.svg" width="1080" alt="Two feeds agree for 6,100 of 8,000 milliseconds. One outage lasts 1,300 ms. Fictional case."></picture><figcaption id="fig-1">The cause changes during the 1,300 ms gap. The outage remains continuous.</figcaption></figure>
 <div class="table" tabindex="0"><table><thead><tr><th>Scenario</th><th>Result</th><th>Interpretation</th></tr></thead><tbody><tr><td>Original window</td><td><strong>76.25%</strong></td><td>From 4,000 to 5,300 ms the cause changes twice. Keep the full 1,300 ms interruption together.</td></tr><tr><td>No duplicate</td><td><strong>76.25%</strong></td><td>The 3,900 ms retrieval repeats an old observation. Removing it has no effect on usable time.</td></tr><tr><td>Later recovery</td><td><strong>67.50%</strong></td><td>The last recovery arrives at 7,900 ms. Just 100 ms of the final agreement remains inside the window.</td></tr></tbody></table></div>
 <p>Inspect the <a href="examples/without-retry.json">file with the duplicate retrieval removed</a>. The time in agreement stays the same. Then compare the <a href="examples/late-recovery.json">later recovery</a>.</p>
 <p><a href="docs/results.json">Saved outcomes</a>   ·   <a href="examples/territory.json">Territory file</a></p>
+<h2 id="doc-readme___how-many-leads-need-a-fallback">How many leads need a fallback?</h2>
+<p>Fictional replay with one change to the input.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>L4 arrival</th><th>4,000 ms</th><th>3,999 ms</th></tr></thead><tbody><tr><td>Leads with a usable territory</td><td>5 of 10</td><td>6 of 10</td></tr><tr><td>Fallback queue</td><td>5 leads</td><td>4 leads</td></tr><tr><td>Review</td><td><a href="docs/example-decision.json">HOLD</a></td><td><a href="docs/changed-decision.json">HOLD</a></td></tr></tbody></table></div>
+<p>The territory expires at 4,000 ms. Moving one arrival across that boundary changes the queue even though coverage stays at 76.25% of the window.</p>
+<p><a href="#doc-docs--bring-your-data">Reproduce the change</a> · <a href="docs/starter.md">Copy an agent prompt</a> · <a href="https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/routes.md#inbound">See the inbound route</a></p>
+<h2 id="doc-readme___route-leads-during-a-coverage-gap">Route leads during a coverage gap</h2>
+<p><strong>Bring these records.</strong> A lead arrival log in milliseconds and the effective territory revisions on the same clock. <a href="#doc-docs--bring-your-data___input-map">Field map</a> · <a href="https://github.com/MotiveGraph/approval-graph">Next review</a></p>
+<p>From this checkout, use Python 3.12. Create <code>../packets</code> once in a private folder outside Git. The first command creates a fictional packet. <a href="#doc-docs--agent-run___check-the-packet-before-review">Preflight</a> checks the inputs. The last command checks that the same files reached the decision.</p>
+<pre><code>python -I -B -S agent.py init ../packets/lead-routing
+python -I -B -S agent.py preflight ../packets/lead-routing --save ../lead-routing-ready.json
+python -I -B -S agent.py run ../packets/lead-routing --expect ../lead-routing-ready.json --save ../lead-routing-decision.json</code></pre>
+<p><strong>Expected result · <code>HOLD</code>.</strong> Five of ten arrivals need a fallback. Check conflict and expiry before assigning an owner. A business hold exits with code 3.</p>
+<p>For a real review, build a separate packet from one authorized export set. Replace every sample file together and use fresh output names. The required paths inside <code>lead-routing/</code> are <code>arrivals.csv</code>, <code>territory.json</code>.</p>
+<details>
+<summary>Open this review in Revenue desk</summary>
+<p>Use the matching <a href="https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/team.md">Revenue Skills installation</a> alongside this checkout. Start here, then switch into the sibling directory.</p>
+<pre><code>cd ../revenue-skills
+python -I -B -S gtm.py workspace ../packets --out ../lead-routing-cut
+python -I -B -S gtm.py run-all ../lead-routing-cut --exports ../packets --only lead-routing --out ../lead-routing-checks
+python -I -B -S gtm.py dashboard ../lead-routing-cut --run ../lead-routing-checks --out ../lead-routing-desk.html</code></pre>
+<p>Open the local HTML file and select <strong>Reviews</strong> for the finding, next step and reviewer. Keep <code>lead-routing-checks/run.json</code> with the source cut. The <a href="https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/team.md#inbound">complete inbound review</a> requires the other packets too.</p>
+</details>
 <h2 id="doc-readme___use-your-own-data">Use your own data</h2>
 <p>Use Python 3.12 in the project root. Start in a private workspace with a new sibling folder. The first command creates sample files. The second reads that folder locally.</p>
 <pre><code>python -I -B -S handoff.py --init ../enrichment-freshness-input
@@ -163,8 +187,12 @@ python -I -B -S try_case.py --json</code></pre>
 <p><a href="#doc-docs--decision-note">Compare both results and prepare the owner’s decision note</a></p>
 <p>For the next step, test the expected owner against capacity and territory rules in <a href="https://github.com/ai-gtm-co/revenue-skills/tree/main/skills/gtm-route-audit">Route Audit</a>. Bring the assignment records separately.</p>
 <h2 id="doc-readme___scope-and-feedback">Scope and feedback</h2>
-<p>Version 0.3.0. Original material is covered by the <a href="LICENSE">MIT license</a>. See the <a href="NOTICE.md">scope and exclusions</a>. After extraction, open <a href="Handbook.html">Handbook.html</a> to search the guides offline. On GitHub the HTML links display source code. <a href="#doc-security">Safe use</a> · <a href="#doc-contributing">Report a discrepancy</a></p>
-<p><a href="#doc-docs--design--readme">Type and illustration notices</a></p><p class="raw"><a href="README.md">Markdown source</a> · <a href="#doc-readme">Back to overview</a></p></article>
+<p>Version 0.4.0. <a href="LICENSE">MIT license</a> · <a href="#doc-notice">Scope and exclusions</a>. After extraction, open <a href="Handbook.html">Handbook.html</a> to search the guides offline. On GitHub the HTML links display source code. <a href="#doc-security">Safe use</a> · <a href="#doc-contributing">Report a discrepancy</a></p>
+<p><a href="#doc-docs--design--readme">Type and illustration notices</a></p>
+<h2 id="doc-readme___carry-the-original-arrival-into-the-response-queue">Carry the original arrival into the response queue</h2>
+<pre><code>python -I -B -S arrival_evidence.py --example --origin 2026-11-06T21:49:56Z --save ../arrivals.json</code></pre>
+<p>The fourth arrival lands exactly at 21:50 UTC when its territory goes stale. The <a href="https://github.com/ai-gtm-co/revenue-skills/tree/main/skills/gtm-lead-response">response clock</a> can read this file with <code>--routing</code> alongside its <code>--clock</code> example. It reports a fallback check regardless of the rep&#x27;s response speed.</p>
+<p>For local work replace <code>--example</code> with <code>--folder ../packet</code> and set the independently verified instant corresponding to <code>received_ms = 0</code>. Keep the original IDs, both source files and the resulting receipt private. The command refuses an existing destination. A receipt captures territory state and source hashes. It cannot establish who replied or grant permission to contact a lead.</p></article>
 <article id="doc-docs--bring-your-data" tabindex="-1" aria-label="Use your data"><h1 id="doc-docs--bring-your-data___bring-your-own-data">Bring your own data</h1>
 <p><a href="#doc-readme">Overview</a> · <a href="#doc-docs--operator-guide">Operator guide</a> · <a href="workflow.json">Workflow contract</a> · <a href="docs/decision.schema.json">Decision schema</a></p>
 <p><strong>Routing operations</strong> · Measure how many arrivals fell inside a territory gap or conflict.</p>
@@ -265,14 +293,56 @@ python -I -B -S handoff.py --folder ../enrichment-freshness-input</code></pre>
 <p>Move the last file retrieval to 7,900 ms without changing observation time. The usable window shrinks by 700 ms. Deleting the duplicate CRM retrieval alone changes the duplicate count and leaves usable time intact.</p>
 <h2 id="doc-contributing___what-makes-a-useful-report">What makes a useful report</h2>
 <ul><li>Record the version and runtime, the command, and one fictional input that isolates the problem.</li><li>State the decision you expected and the governing rule. Describe the actual result, which field differs and who would act on it.</li><li>Include the smallest proposed correction and an example that should stay unchanged. Preserve the existing terms.</li></ul>
-<p><a href="#doc-security">Safe use</a> · <a href="#doc-readme">Overview</a></p><p class="raw"><a href="CONTRIBUTING.md">Markdown source</a> · <a href="#doc-readme">Back to overview</a></p></article>
+<p><a href="#doc-security">Safe use</a> · <a href="#doc-readme">Overview</a></p>
+<h2 id="doc-contributing___report-a-result-you-cannot-explain">Report a result you cannot explain</h2>
+<p>Include the release tag or source revision, runtime version, command with placeholder paths, expected state, actual exit code and a minimal fictional reproduction. Describe the decision that would change. Never attach customer exports, private identifiers, actual messages, access details or screenshots of live records. Follow <a href="#doc-security">the security guide</a> for sensitive reports.</p></article>
 <article id="doc-security" tabindex="-1" aria-label="Safe use"><h1 id="doc-security___safe-use-of-lead-routing">Safe use of Lead Routing</h1>
 <p>Two feeds copied from the same upstream export do not provide independent confirmation. This measure describes one field over time. It cannot estimate conversion loss or the fraction of actual leads affected.</p>
 <p>Run only a trusted local copy. Use small, permitted records in a dedicated folder. Keep the original exports, review notes and any sensitive output outside version control. A random-looking reference can still identify a customer. Do not attach a live file, screenshot, receipt or log to a public report.</p>
 <p>For a sensitive finding, stop using the affected path. Contact the repository owner through an established private channel. Include the affected version, the command with invented filenames and a minimal fictional reproduction. Keep any original evidence under the data owner’s controls.</p>
 <p><a href="#doc-docs--operator-guide">Operating limits</a> · <a href="#doc-contributing">Report a discrepancy</a></p>
 <h2 id="doc-security___private-reporting-on-github">Private reporting on GitHub</h2>
-<p>If the Security tab offers <strong>Report a vulnerability</strong>, use the private form with fictional data. Otherwise use a verified private channel with <strong>samuelgtm</strong>. Keep the report local until a private channel is available. Never post sensitive details in an issue or a pull request.</p><p class="raw"><a href="SECURITY.md">Markdown source</a> · <a href="#doc-readme">Back to overview</a></p></article></main></div>
+<p>If the Security tab offers <strong>Report a vulnerability</strong>, use the private form with fictional data. Otherwise use a verified private channel with <strong>samuelgtm</strong>. Keep the report local until a private channel is available. Never post sensitive details in an issue or a pull request.</p><p class="raw"><a href="SECURITY.md">Markdown source</a> · <a href="#doc-readme">Back to overview</a></p></article>
+<article id="doc-notice" tabindex="-1" aria-label="License scope"><h1 id="doc-notice___license-scope">License scope</h1>
+<p>The <a href="LICENSE">MIT License</a> covers the original software, data contracts, instructions, documentation and fictional examples in this edition. Retain the copyright and permission notice with copies or substantial portions of that material. Existing permissions for earlier distributions remain in effect.</p>
+<h2 id="doc-notice___design-and-external-material">Design and external material</h2>
+<p>The MIT grant excludes brand names, marks, logos and original illustrations. Use your own identity and artwork when publishing an adaptation. The calculations, example numbers and underlying code are available under MIT.</p>
+<p>Third-party materials retain their own terms. The typefaces embedded in the design files and offline pages carry the following notices.</p>
+<ul><li><a href="docs/design/geist-OFL.txt">Geist</a></li><li><a href="docs/design/ibm-plex-mono-OFL.txt">IBM Plex Mono</a></li><li><a href="docs/design/newsreader-OFL.txt">Newsreader</a></li></ul>
+<p>External references identify their respective sources. The project does not grant access to a provider or rights in data supplied by an operator. Keep private exports and decisions outside the repository.</p></article>
+<article id="doc-docs--agent-run" tabindex="-1" aria-label="Combined and independent reviews"><h1 id="doc-docs--agent-run___combined-and-independent-reviews">Combined and independent reviews</h1>
+<p>Run <code>python -I -B -S agent.py combined describe</code> for the <a href="docs/combined.md">combined review</a> or <code>python -I -B -S agent.py deal-triage describe</code> for <a href="deal-triage/docs/agent-run.md">Deal Triage</a>. The original commands below still review territory coverage alone.</p>
+<h2 id="doc-docs--agent-run___run-lead-routing-from-an-agent">Run lead-routing from an agent</h2>
+<p>Map Lead ID and Arrival ms. Keep both timestamps and territory expiry on the same clock.</p>
+<p>Use Python 3.12 for the wrapper. The review itself requires Python 3.12. Run inside a trusted checkout. Choose a private working directory outside version control for all packets, receipts and reports.</p>
+<pre><code>python -I -B -S agent.py describe
+python -I -B -S agent.py example
+python -I -B -S agent.py init ../packet
+python -I -B -S agent.py preflight ../packet --save ../ready.json --actions ../gaps.csv
+python -I -B -S agent.py run ../packet --expect ../ready.json --save ../first.json --actions ../review.csv</code></pre>
+<p>The first run uses fictional records. Replace the entire packet with a consistent export and set the controls in <a href="#doc-docs--bring-your-data">the input guide</a> before making a real comparison. <code>init</code> creates a new folder. It never updates one in place.</p>
+<h2 id="doc-docs--agent-run___check-the-packet-before-review">Check the packet before review</h2>
+<p><code>preflight</code> checks the 2 required files and lists structural problems by expected path. A <code>READY</code> result exits 0. <code>UNVERIFIED</code> exits 4. Correct the issues in <code>gaps.csv</code> and repeat with new output names. For a mapped export, pass <code>--map ../layout.json</code> to both commands after reviewing and approving the profile.</p>
+<p><code>--expect</code> binds the review to those exact files, the tool edition and any mapping. A change requires a new preflight. The fingerprint detects changed bytes. It cannot verify who supplied them, establish consent or grant approval. Keep arrival times and coverage revisions on the same clock. A complete file list cannot establish that every arrival was logged.</p>
+<p>Keep the packet and reports in private folders outside version control. Each output must have a new path. The review checks output paths before writing. Keep <code>ready.json</code> with the resulting decision.</p>
+<h2 id="doc-docs--agent-run___reuse-an-export-layout">Reuse an export layout</h2>
+<p>Start with an authorized comma-delimited UTF-8 export. Keep the required paths and supporting control files in the packet.</p>
+<pre><code>python -I -B -S agent.py map ../packet --save ../layout.json --actions ../fields.csv</code></pre>
+<p>The proposal exits 3 for review. Inspect each <code>fields</code> pair (required column → actual header), resolve missing or ambiguous matches and review every name in <code>ignore</code>. Confirm the units and meanings before changing <code>approved</code> to <code>true</code>. The suggestion list records the original findings. The run checks the edited fields against the actual header.</p>
+<pre><code>python -I -B -S agent.py run ../packet --map ../layout.json --save ../mapped.json</code></pre>
+<p>Reordering columns is safe. A new, renamed, omitted or repeated column requires review. The mapper projects columns into a temporary packet and records source and mapping hashes. It leaves values, currency scales, dates, permissions and original files alone. Keep the layout private because headers can reveal internal details.</p>
+<h2 id="doc-docs--agent-run___read-the-result">Read the result</h2>
+<p>Read stdout as one JSON object, including on a nonzero exit. <code>describe</code> lists the required files, reviewer and parameters. A completed run puts the original <a href="docs/decision.schema.json">decision</a> under <code>decision</code>. Use <code>decision.facts</code> for calculations, <code>owner</code> and <code>next</code> for the review queue. A setup failure can return a <code>reason</code> without a decision.</p>
+<div class="table" tabindex="0"><table><thead><tr><th>Exit</th><th>State for a review</th><th>Operator action</th></tr></thead><tbody><tr><td>0</td><td><code>REVIEW</code></td><td>Inspect the evidence with the owner.</td></tr><tr><td>2</td><td><code>INVALID</code></td><td>Repair the input or command.</td></tr><tr><td>3</td><td><code>HOLD</code></td><td>Preserve the hold and assign the next step.</td></tr><tr><td>4</td><td><code>UNVERIFIED</code></td><td>Obtain missing or current evidence.</td></tr></tbody></table></div>
+<p><code>--actions</code> writes a private CSV with the reviewer, reason, next step and <code>affected_arrivals</code> when available. It is a work list. It contains no instructions to write back to a CRM. Use new output names each time.</p>
+<h2 id="doc-docs--agent-run___compare-two-reviews">Compare two reviews</h2>
+<p>After a correction, run the same command with a new receipt name and the same scope.</p>
+<pre><code>python -I -B -S agent.py run ../packet --save ../second.json
+python -I -B -S agent.py compare ../first.json ../second.json</code></pre>
+<p>Repeat any mapping option on both runs. Compare checks tool, edition, input mode and declared currency. It lists changed facts by field path and gives integer deltas in the original units. Review the period and population yourself. A difference alone cannot establish what caused it.</p>
+<p><a href="https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/routes.md">Run connected reviews</a> with the <code>inbound</code> route in Revenue Skills. All steps are local and require human review.</p>
+<h2 id="doc-docs--agent-run___what-the-input-check-proves">What the input check proves</h2>
+<p>READY covers the listed paths, file structure and reviewed header map. The receipt identifies the bytes checked. It cannot tell whether a report filter omitted a page, an ID list came from the same export or the right person approved a change. Compare scope, cutoff, currencies and membership against a separate source. Keep the operator decision and any write approval separate.</p></article></main></div>
 <script>
 const pages=[...document.querySelectorAll('article')], items=[...document.querySelectorAll('nav a')]
 const aside=document.querySelector('aside'), menu=aside.querySelector('button'), search=document.querySelector('#find')

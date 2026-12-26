@@ -5,7 +5,7 @@
     "Contiguous outage duration",
     "One arrival per reference in the same window"
   ],
-  "edition": "0.3.0",
+  "edition": "0.4.0",
   "external_actions": 0,
   "facts": {
     "affected_arrivals": 4,
@@ -21,7 +21,7 @@
     "usable_arrivals": 6,
     "usable_time_bps": 7625
   },
-  "input_sha256": "6d6fa91f373e5b71fcf88a322058ed1febb59fe7cbaaeba5dbac36a478c0cde9",
+  "input_sha256": "78fb1aa48840ff73965f488e0ffc3dae1e7748fe8325134cdd5cb6c1c4ca5787",
   "mode": "supplied",
   "next": "Send the affected arrivals to the fallback queue and verify the original event clocks.",
   "owner": "Routing operations",

@@ -5,7 +5,7 @@
     "Available slots",
     "Unstaffed exposure by currency"
   ],
-  "edition": "0.3.0",
+  "edition": "0.4.0",
   "external_actions": 0,
   "facts": {
     "additional_slots_to_cover_now": 0,
@@ -19,7 +19,7 @@
     "waiting": 0,
     "waiting_minor": {}
   },
-  "input_sha256": "2975fff0db6e0d231bf30650e9bc8f74aa4e7fdde9e8d82ff4d014ae91c2628d",
+  "input_sha256": "dbadf4c8db534629c7b7f1dd89b7ee1da86781174cc64c3625f8d9e27a35f8cf",
   "mode": "example",
   "next": "Confirm the assigned cases with the site steward. Capacity cannot lift a hold.",
   "owner": "Territory operations",

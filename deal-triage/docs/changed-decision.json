@@ -5,7 +5,7 @@
     "Available slots",
     "Unstaffed exposure by currency"
   ],
-  "edition": "0.3.0",
+  "edition": "0.4.0",
   "external_actions": 0,
   "facts": {
     "additional_slots_to_cover_now": 1,
@@ -21,7 +21,7 @@
       "USD": 4650001
     }
   },
-  "input_sha256": "044e15d80fc8360161479edb7eba1c14b9cf112e2e95b23d718bd56ef3859c62",
+  "input_sha256": "fa5c0344b172920ecdc83f68d168aca55ba39e99e132ea5b5bb68505aeb3dc10",
   "mode": "supplied",
   "next": "Escalate overdue unstaffed work and preserve original deadlines.",
   "owner": "Territory operations",
