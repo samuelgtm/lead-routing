@@ -11,6 +11,12 @@ python -I -B -S agent.py combined example
 
 Five of ten example arrivals need a fallback. One links to a staffed case. **Four still need a match.** The linked deal stays on hold even after a reviewer takes it.
 
+**Try with a coding agent**
+
+> Replay the example at each arrival time. Separate coverage gaps, cases waiting for staff and cases already under review. Preserve the original deadlines and leave ownership unchanged.
+
+Only have a lead CSV? [Prepare a standup queue](https://github.com/ai-gtm-co/revenue-skills/blob/main/docs/standup.md) first. Bring territory history and arrival evidence for the routing replay.
+
 [**Run with your exports**](docs/combined.md) · [Deal Triage](deal-triage/README.md) · [CSV templates](docs/export-fields.md) · [Agent starter](docs/starter.md)
 
 ## When is a territory safe to use?
